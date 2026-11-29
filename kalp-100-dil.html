@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>100 Dilde Seni Seviyorum — Kırmızı ASCII Kalp</title>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #080204;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="screen" role="img"
+    aria-label="Siyah arka plan üzerinde 100 dilde Seni Seviyorum kelimelerinin dıştan içe doğru ip gibi dizilerek oluşturduğu düz kırmızı ASCII kalp">
+  </canvas>
+
+  <script type="module">
+    const canvas = document.querySelector('#screen');
+    const ctx = canvas.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // 100 farkli dilde "Seni Seviyorum"
+    const LANGUAGES = [
+      ['Türkçe', 'Seni Seviyorum'],
+      ['İngilizce', 'I Love You'],
+      ['İspanyolca', 'Te Amo'],
+      ['Fransızca', "Je t'aime"],
+      ['İtalyanca', 'Ti Amo'],
+      ['Almanca', 'Ich Liebe Dich'],
+      ['Portekizce', 'Eu Te Amo'],
+      ['Felemenkçe', 'Ik Hou Van Jou'],
+      ['Rusça', 'Ya Tebya Lyublyu'],
+      ['Japonca', 'Aishiteru'],
+      ['Korece', 'Saranghae'],
+      ['Çince', 'Wo Ai Ni'],
+      ['Arapça', 'Ana Behibak'],
+      ['Farsça', 'Dooset Daram'],
+      ['Yunanca', 'Se Agapo'],
+      ['İsveççe', 'Jag Alskar Dig'],
+      ['Norveççe', 'Jeg Elsker Deg'],
+      ['Danca', 'Jeg Elsker Dig'],
+      ['Fince', 'Mina Rakastan Sinua'],
+      ['İzlandaca', 'Eg Elska Thig'],
+      ['Lehçe', 'Kocham Cie'],
+      ['Çekçe', 'Miluji Te'],
+      ['Slovakça', 'Lubim Ta'],
+      ['Macarca', 'Szeretlek'],
+      ['Rumence', 'Te Iubesc'],
+      ['Bulgarca', 'Obicham Te'],
+      ['Sırpça', 'Volim Te'],
+      ['Hırvatça', 'Volim Te'],
+      ['Boşnakça', 'Volim Te'],
+      ['Slovence', 'Ljubim Te'],
+      ['Ukraynaca', 'Ya Tebe Kokhayu'],
+      ['Belarusça', 'Ya Tsyabe Kakhayu'],
+      ['Litvanca', 'As Tave Myliu'],
+      ['Letonca', 'Es Tevi Milu'],
+      ['Estonca', 'Ma Armastan Sind'],
+      ['Arnavutça', 'Te Dua'],
+      ['Makedonca', 'Te Sakam'],
+      ['Azerbaycanca', 'Men Seni Sevirem'],
+      ['Kazakça', 'Men Seni Suyemin'],
+      ['Özbekçe', 'Men Seni Sevaman'],
+      ['Kırgızca', 'Men Seni Suyom'],
+      ['Türkmence', 'Men Seni Soyyarin'],
+      ['Tatarca', 'Min Sine Yaratam'],
+      ['Gürcüce', 'Me Shen Miqvarxar'],
+      ['Ermenice', 'Yes Kez Sirum Em'],
+      ['İbranice', 'Ani Ohev Otach'],
+      ['Hintçe', 'Main Tumse Pyar Karta Hoon'],
+      ['Urduca', 'Main Tumse Mohabbat Karta Hoon'],
+      ['Bengalce', 'Ami Tomake Bhalobashi'],
+      ['Pencapça', 'Main Tainu Pyar Karda Haan'],
+      ['Tamilce', 'Naan Unnai Kadhalikkiren'],
+      ['Teluguca', 'Nenu Ninnu Premistunnanu'],
+      ['Marathice', 'Mi Tujhyavar Prem Karto'],
+      ['Guceratça', 'Hu Tane Prem Karu Chu'],
+      ['Kannadaca', 'Naanu Ninnannu Preetisuttene'],
+      ['Malayalamca', 'Njan Ninne Snehikkunnu'],
+      ['Nepalce', 'Ma Timilai Maya Garchu'],
+      ['Sinhalaca', 'Mama Oyata Adarei'],
+      ['Tayca', 'Phom Rak Khun'],
+      ['Vietnamca', 'Anh Yeu Em'],
+      ['Endonezce', 'Aku Cinta Kamu'],
+      ['Malayca', 'Saya Cinta Padamu'],
+      ['Tagalogca', 'Mahal Kita'],
+      ['Cava Dili', 'Aku Tresno Karo Kowe'],
+      ['Kmerce', 'Bong Srolanh Oun'],
+      ['Laoca', 'Koi Hak Jao'],
+      ['Burmaca', 'Chit Pa De'],
+      ['Moğolca', 'Bi Chamd Khairtai'],
+      ['Svahilice', 'Nakupenda'],
+      ['Zuluca', 'Ngiyakuthanda'],
+      ['Xhosaca', 'Ndiyakuthanda'],
+      ['Afrikaanca', 'Ek Is Lief Vir Jou'],
+      ['Amharca', 'Ewedihalehu'],
+      ['Somalice', 'Waan Ku Jeclahay'],
+      ['Yorubaca', 'Mo Nife Re'],
+      ['Hausaca', 'Ina Son Ka'],
+      ['İgboca', 'A Hurum Gi Nanya'],
+      ['Malgaşça', 'Tiako Ianao'],
+      ['Katalanca', "T'estimo"],
+      ['Baskça', 'Maite Zaitut'],
+      ['Galiçyaca', 'Querote'],
+      ['İrlandaca', 'Ta Gra Agam Duit'],
+      ['İskoç Galcesi', 'Tha Gaol Agam Ort'],
+      ['Galce', 'Rwyf Yn Dy Garu Di'],
+      ['Maltaca', 'Inhobbok'],
+      ['Lüksemburgca', 'Ech Hun Dech Gaer'],
+      ['Korsikaca', 'Ti Tengu Caru'],
+      ['Latince', 'Te Amo'],
+      ['Esperanto', 'Mi Amas Vin'],
+      ['Hawaiice', 'Aloha Au Ia Oe'],
+      ['Maorice', 'Aroha Ahau Ki A Koe'],
+      ['Samoaca', 'Ou Te Alofa Ia Te Oe'],
+      ['Tahitice', 'Ua Here Vau Ia Oe'],
+      ['Kürtçe', 'Ez Te Hezdikim'],
+      ['Peştuca', 'Za Ta Sara Meena Kawam'],
+      ['Keçuva', 'Kuyayki'],
+      ['Guarani', 'Rohayhu'],
+      ['Navajo', "Ayo Anosh'ni"],
+      ['İnuitçe', 'Nagligivagit'],
+      ['Frizce', 'Ik Hald Fan Dei']
+    ];
+
+    const TEXT_STREAM = LANGUAGES.map(([, phrase]) => phrase.toUpperCase()).join(' ♥ ') + ' ♥ ';
+
+    // Kirmizi renk paleti (dis katman parlak kirmizi -> ic katmanlar derin yakut kirmizi)
+    const redShades = [
+      '#ff3845', '#f21d2c', '#e01424', '#cc0e1d',
+      '#b80918', '#a30613', '#8f0310'
+    ];
+    const starColors = ['#331419', '#5e202a', '#913342', '#cc6e7c'];
+
+    // Duz yatay ASCII izgarasi (her harf duz, okunakli ve sifir ust uste binme)
+    const COLS = 72;
+    const ROWS = 36;
+    const DRAW_DURATION = 9.5; // Distan ice ip gibi sarilma suresi (sn)
+
+    let width, height, fontSize, colW, rowH, startX, startY;
+    let seed = 14022026;
+    let start = performance.now();
+    let lastFrame = -Infinity;
+
+    function random() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function ease(value) {
+      const t = clamp01(value);
+      return t * t * (3 - 2 * t);
+    }
+
+    // 1. Estetik, zarif parametrik kalp poligonu (derin tepe girintisi + ince zarif alt uc)
+    const heartPoly = [];
+    const POLY_N = 240;
+    for (let i = 0; i < POLY_N; i++) {
+      const t = (i / POLY_N) * Math.PI * 2;
+      const s = Math.sin(t);
+      const px = 16 * s * s * s;
+      const py = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      heartPoly.push([px, py]);
+    }
+
+    function pointInHeart(px, py) {
+      let insideFlag = false;
+      for (let i = 0, j = heartPoly.length - 1; i < heartPoly.length; j = i++) {
+        const xi = heartPoly[i][0], yi = heartPoly[i][1];
+        const xj = heartPoly[j][0], yj = heartPoly[j][1];
+        const intersect = ((yi > py) !== (yj > py)) &&
+          (px < ((xj - xi) * (py - yi)) / (yj - yi) + xi);
+        if (intersect) insideFlag = !insideFlag;
+      }
+      return insideFlag;
+    }
+
+    const inside = Array.from({ length: ROWS }, () => new Uint8Array(COLS));
+    const charGrid = Array.from({ length: ROWS }, () => new Array(COLS).fill(''));
+
+    // Parametrik kalp sinirlari: x in [-16..16], y in [-17..12] -> tam orantili estetik kalp
+    for (let r = 0; r < ROWS; r++) {
+      const py = 12.6 - (r / (ROWS - 1)) * 30.2;
+      for (let c = 0; c < COLS; c++) {
+        const px = ((c / (COLS - 1)) * 2 - 1) * 16.8;
+        if (pointInHeart(px, py)) {
+          inside[r][c] = 1;
+        }
+      }
+    }
+
+    let streamIdx = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!inside[r][c]) continue;
+        charGrid[r][c] = TEXT_STREAM[streamIdx % TEXT_STREAM.length];
+        streamIdx++;
+      }
+    }
+
+    // 2. BFS ile her hucrenin dis sinira olan katmanini hesapla (0 = en dis halka, iceri dogru artar)
+    const layerGrid = Array.from({ length: ROWS }, () => new Int16Array(COLS).fill(-1));
+    const queue = [];
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!inside[r][c]) continue;
+        const onEdge =
+          r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ||
+          !inside[r - 1][c] || !inside[r + 1][c] || !inside[r][c - 1] || !inside[r][c + 1];
+        if (onEdge) {
+          layerGrid[r][c] = 0;
+          queue.push([r, c]);
+        }
+      }
+    }
+
+    let head = 0;
+    let maxLayer = 0;
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    while (head < queue.length) {
+      const [r, c] = queue[head++];
+      const nextLayer = layerGrid[r][c] + 1;
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+        if (!inside[nr][nc] || layerGrid[nr][nc] !== -1) continue;
+        layerGrid[nr][nc] = nextLayer;
+        if (nextLayer > maxLayer) maxLayer = nextLayer;
+        queue.push([nr, nc]);
+      }
+    }
+
+    // 3. Tum harfleri distan ice katman katman ve her katmanda saat yonunde ip gibi sirala
+    const threadCells = [];
+    const midC = (COLS - 1) / 2;
+    const midR = ROWS * 0.44;
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!inside[r][c]) continue;
+        const ch = charGrid[r][c];
+        const layer = layerGrid[r][c];
+        const angle = (Math.atan2(c - midC, -(r - midR) * 2.0) + Math.PI * 2) % (Math.PI * 2);
+        const progress = maxLayer > 0 ? layer / maxLayer : 0;
+        const shadeIdx = Math.min(redShades.length - 1, Math.floor(progress * redShades.length));
+        const color = ch === '♥' ? '#ff7a84' : redShades[shadeIdx];
+
+        threadCells.push({ r, c, ch, layer, angle, color });
+      }
+    }
+
+    threadCells.sort((a, b) => (a.layer - b.layer) || (a.angle - b.angle));
+
+    // Arka plan yildizlari
+    const stars = Array.from({ length: 110 }, () => ({
+      x: random(),
+      y: random(),
+      speed: 0.0007 + random() * 0.0018,
+      shade: Math.floor(random() * starColors.length)
+    }));
+
+    function resize() {
+      width = Math.max(1, canvas.clientWidth);
+      height = Math.max(1, canvas.clientHeight);
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      fontSize = Math.max(7, Math.min(width / (COLS * 0.72), height / (ROWS * 1.48), 16));
+      ctx.font = `bold ${fontSize}px monospace`;
+      colW = Math.max(ctx.measureText('M').width, fontSize * 0.64);
+      rowH = fontSize * 1.24;
+
+      startX = (width - COLS * colW) / 2;
+      startY = (height - ROWS * rowH) / 2 - fontSize * 1.2;
+      lastFrame = -Infinity;
+    }
+
+    function render(time) {
+      ctx.fillStyle = '#080204';
+      ctx.fillRect(0, 0, width, height);
+
+      // Arka plan yildizlari
+      ctx.font = `bold 11px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const s of stars) {
+        const x = ((s.x + time * s.speed) % 1) * width;
+        const y = s.y * height;
+        ctx.fillStyle = starColors[s.shade];
+        ctx.fillText('.', x, y);
+      }
+
+      const drawProgress = clamp01(time / DRAW_DURATION);
+      const visibleCount = Math.floor(drawProgress * threadCells.length);
+
+      // Tamamlandiktan sonra cok yumusak kalp atisi (donmez, duz kalir)
+      const doneTime = Math.max(0, time - DRAW_DURATION);
+      const beat = 1 + (doneTime > 0 ? 0.02 * Math.pow(Math.max(0, Math.sin(doneTime * 2.1)), 4) : 0);
+      const sheenIdx = doneTime > 0 ? Math.floor((doneTime * 260) % Math.max(1, threadCells.length)) : -1;
+
+      const cx = width / 2;
+      const cy = startY + (ROWS * rowH) / 2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(beat, beat);
+      ctx.translate(-cx, -cy);
+
+      ctx.font = `bold ${fontSize}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < visibleCount; i++) {
+        const cell = threadCells[i];
+        if (cell.ch === ' ') continue;
+
+        const x = startX + (cell.c + 0.5) * colW;
+        const y = startY + (cell.r + 0.5) * rowH;
+
+        const distFromTip = visibleCount - 1 - i;
+        let col = cell.color;
+        if (drawProgress < 1 && distFromTip < 18) {
+          col = distFromTip < 5 ? '#fff2f4' : '#ff8a93';
+        } else if (sheenIdx >= 0 && Math.abs(i - sheenIdx) < 22) {
+          col = '#ff8089';
+        }
+
+        ctx.fillStyle = col;
+        ctx.fillText(cell.ch, x, y);
+      }
+      ctx.restore();
+
+      // Altta 100 dili sirayla gosteren sakin alt yazi
+      const captionReveal = ease((time - 0.5) / 0.8);
+      if (captionReveal > 0.01) {
+        const cycle = 2.4;
+        const step = Math.floor(Math.max(0, time - 0.5) / cycle);
+        const phase = (Math.max(0, time - 0.5) % cycle) / cycle;
+        const fade = ease(phase / 0.18) * (1 - ease((phase - 0.82) / 0.18));
+        const [lang, phrase] = LANGUAGES[step % LANGUAGES.length];
+        const num = (step % LANGUAGES.length) + 1;
+
+        ctx.globalAlpha = captionReveal * fade;
+        ctx.font = `bold ${Math.max(11, Math.min(fontSize * 1.05, 15))}px monospace`;
+        ctx.fillStyle = '#ff6b73';
+        ctx.fillText(
+          `${num} / 100  •  ${lang.toUpperCase()}  —  ${phrase}`,
+          width / 2,
+          startY + ROWS * rowH + fontSize * 2.4,
+          width * 0.92
+        );
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function restart() {
+      start = performance.now();
+      lastFrame = -Infinity;
+    }
+
+    function animate(now) {
+      const still = motion.matches;
+      if (lastFrame === -Infinity || (!still && now - lastFrame >= 32)) {
+        render(still ? DRAW_DURATION : Math.max(0, (now - start) / 1000));
+        lastFrame = now;
+      }
+      requestAnimationFrame(animate);
+    }
+
+    addEventListener('resize', resize);
+    addEventListener('keydown', event => {
+      if (event.key.toLowerCase() === 'r') restart();
+    });
+    canvas.addEventListener('click', restart);
+    motion.addEventListener('change', restart);
+
+    resize();
+    render(motion.matches ? DRAW_DURATION : 0);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
